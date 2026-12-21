@@ -10,3 +10,4 @@ whiteboard_backend/captures/*
 whiteboard_app_db*
 krita_asset_guide.txt
 *.log
+*.kra
