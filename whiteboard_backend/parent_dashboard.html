@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent Dashboard — Amina</title>
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --bg-2:#e8e3d8;
+    --card:#ffffff;
+    --ink:#23252b;
+    --muted:#7a7f8a;
+    --ok:#22c55e;
+    --warn:#ef4444;
+    --help:#f59e0b;
+    --accent:#6366f1;
+    --cat-ink:#3a3f4a;
+    --radius:18px;
+    --shadow:0 6px 20px rgba(30,35,50,.10);
+  }
+  body.theme-boy  { --accent:#3b82f6; --bg:#eef4ff; --bg-2:#dbe7ff; --cat-ink:#274b8a; }
+  body.theme-girl { --accent:#ec4899; --bg:#fff0f6; --bg-2:#ffe0ee; --cat-ink:#8a2a5a; }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh;
+    font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, var(--bg-2), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, var(--bg-2), transparent 55%),
+      var(--bg);
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:28px 20px 60px}
+
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom:22px;
+  }
+  h1{font-size:24px; margin:0; letter-spacing:.2px}
+  h1 small{display:block; font-weight:500; color:var(--muted); font-size:13px; margin-top:2px}
+
+  .theme-toggle{display:flex; gap:6px; background:var(--card); border-radius:999px; padding:4px; box-shadow:var(--shadow)}
+  .theme-toggle button{
+    border:0; background:transparent; padding:8px 14px; border-radius:999px;
+    font:inherit; font-size:13px; cursor:pointer; color:var(--muted);
+  }
+  .theme-toggle button.active{background:var(--accent); color:#fff}
+
+  /* ============ STAT STRIP ============ */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin-bottom:16px;
+  }
+  .stat{
+    background:var(--card); border:4px solid var(--cat-ink); border-radius:14px;
+    padding:14px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat .n{display:block; font-size:30px; font-weight:800; color:var(--accent); line-height:1.1}
+  .stat .l{display:block; font-size:12px; color:var(--muted); margin-top:4px; letter-spacing:.3px}
+
+  .stat-panel{
+    background:var(--card); border:4px solid var(--cat-ink); border-radius:14px;
+    padding:14px 16px 18px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .stat-panel h3{
+    margin:0 0 12px; font-size:12px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); font-weight:700;
+  }
+
+  /* per-subject bars */
+  .bar-row{display:flex; align-items:center; gap:10px; margin:8px 0}
+  .bar-label{width:70px; font-size:13px; font-weight:600}
+  .bar-track{flex:1; background:#eeeae0; height:14px; border-radius:8px; overflow:hidden}
+  .bar-fill{height:100%; background:var(--accent); border-radius:8px; transition:width .45s ease}
+  .bar-pct{width:44px; text-align:right; font-size:13px; font-weight:700}
+  .bar-detail{font-size:11px; color:var(--muted); margin-top:2px}
+
+  /* 7-day sparkline */
+  .spark{
+    display:flex; align-items:flex-end; gap:10px;
+    height:100px; padding:0 6px 22px; position:relative;
+  }
+  .spark .col{
+    flex:1; position:relative; min-height:4px;
+    background:linear-gradient(180deg, var(--accent), #8b8ef5);
+    border-radius:6px 6px 3px 3px; opacity:.85;
+    transition:height .45s ease, opacity .2s ease;
+    display:flex; align-items:flex-start; justify-content:center;
+  }
+  .spark .col:hover{opacity:1}
+  .spark .col .pct{
+    position:absolute; top:-18px; left:0; right:0; text-align:center;
+    font-size:11px; font-weight:700; color:var(--ink);
+    opacity:0; transition:opacity .15s ease;
+  }
+  .spark .col:hover .pct{opacity:1}
+  .spark .col .d{
+    position:absolute; bottom:-18px; left:0; right:0; text-align:center;
+    font-size:10px; color:var(--muted); letter-spacing:.2px;
+  }
+  .spark .col.empty{
+    background:repeating-linear-gradient(45deg, #ddd8cc, #ddd8cc 4px, transparent 4px, transparent 8px);
+    opacity:.6;
+  }
+  .spark-legend{
+    display:flex; justify-content:space-between; font-size:11px; color:var(--muted);
+    margin-top:4px; padding:0 6px;
+  }
+
+  /* ============ ACTIVITY LIST ============ */
+  .section-title{
+    font-size:12px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); font-weight:700; margin:24px 4px 4px;
+  }
+  #list{display:flex; flex-direction:column; gap:30px}
+
+  /* ---- cat frame card ---- */
+  .cat-card{
+    position:relative;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 24px 20px;
+    border:6px solid var(--cat-ink);
+    outline:2px solid var(--cat-ink);
+    outline-offset:4px;
+    margin-top:26px;
+  }
+  .cat-card::before,
+  .cat-card::after{
+    content:"";
+    position:absolute;
+    top:-34px;
+    width:80px;
+    height:80px;
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    pointer-events:none;
+  }
+  .cat-card::before{
+    left:16px;
+    background-image:url("assets/cat_ear_left_rest.png");
+    transform:rotate(-8deg);
+  }
+  .cat-card::after{
+    right:16px;
+    background-image:url("assets/cat_ear_right_rest.png");
+    transform:rotate(8deg);
+  }
+  .cat-card .paw{
+    position:absolute;
+    width:40px;
+    height:40px;
+    top:50%;
+    transform:translateY(-50%);
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    pointer-events:none;
+  }
+  .cat-card .paw.left{
+    left:-24px;
+    background-image:url("assets/cat_paw_left_rest.png");
+  }
+  .cat-card .paw.right{
+    right:-24px;
+    background-image:url("assets/cat_paw_right_rest.png");
+  }
+  .cat-card.ok    { border-color:var(--ok);    outline-color:var(--ok); }
+  .cat-card.warn  { border-color:var(--warn);  outline-color:var(--warn); }
+  .cat-card.help  { border-color:var(--help);  outline-color:var(--help); background:#fffaf0; }
+
+  .row-top{display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px; text-align:center}
+  .subject{font-weight:700; letter-spacing:.4px; font-size:14px}
+  .badge{
+    font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px;
+    color:#fff; background:var(--accent);
+  }
+  .badge.ok{background:var(--ok)}
+  .badge.warn{background:var(--warn)}
+  .badge.help{background:var(--help)}
+
+  .explanation{font-size:14.5px; line-height:1.5; margin:6px 0 10px}
+  .note{
+    background:linear-gradient(180deg,#eef3ff,#e6ecff);
+    border-left:4px solid var(--accent);
+    border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.45;
+  }
+  .note strong{color:var(--accent)}
+  body.theme-girl .note{background:linear-gradient(180deg,#fff0f6,#ffe4f0); border-left-color:var(--accent)}
+
+  .meta{color:var(--muted); font-size:12px; margin-top:10px}
+  .expert-btn{
+    margin-top:12px; display:inline-flex; align-items:center; gap:8px;
+    border:2px dashed var(--help); color:#b45309; background:#fff7e6;
+    padding:8px 14px; border-radius:12px; font:inherit; font-size:13px; font-weight:700;
+    cursor:pointer;
+  }
+  .expert-btn:hover{background:#ffefcc}
+
+  @media (max-width:600px){
+    h1{font-size:20px}
+    .wrap{padding:18px 14px 50px}
+    .stat-grid{grid-template-columns:1fr 1fr; gap:10px}
+    .stat .n{font-size:24px}
+    .cat-card{padding:16px 14px 14px}
+    .cat-card::before, .cat-card::after{width:60px; height:60px; top:-26px}
+    .cat-card .paw{width:32px; height:32px}
+    .cat-card .paw.left{left:-18px}
+    .cat-card .paw.right{right:-18px}
+  }
+</style>
+</head>
+<body class="theme-neutral">
+<div class="wrap">
+  <header>
+    <h1>Amina's Activity <small>last 24 hours · last 7 days</small></h1>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button data-theme="neutral" class="active">Neutral</button>
+      <button data-theme="boy">Boy</button>
+      <button data-theme="girl">Girl</button>
+    </div>
+  </header>
+
+  <!-- STAT STRIP -->
+  <section id="stats">
+    <div class="stat-grid">
+      <div class="stat"><span class="n" id="stat-attempts">–</span><span class="l">attempts today</span></div>
+      <div class="stat"><span class="n" id="stat-accuracy">–</span><span class="l">accuracy today</span></div>
+      <div class="stat"><span class="n" id="stat-helps">–</span><span class="l">help requests</span></div>
+    </div>
+
+    <div class="stat-panel">
+      <h3>Today by subject</h3>
+      <div class="bar-row">
+        <span class="bar-label">Math</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-math" style="width:0%"></div></div>
+        <span class="bar-pct" id="pct-math">0%</span>
+      </div>
+      <div class="bar-detail" id="detail-math">&nbsp;</div>
+      <div class="bar-row">
+        <span class="bar-label">English</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-english" style="width:0%"></div></div>
+        <span class="bar-pct" id="pct-english">0%</span>
+      </div>
+      <div class="bar-detail" id="detail-english">&nbsp;</div>
+    </div>
+
+    <div class="stat-panel">
+      <h3>7-day accuracy</h3>
+      <div class="spark" id="spark"></div>
+      <div class="spark-legend"><span id="spark-start"></span><span id="spark-end"></span></div>
+    </div>
+  </section>
+
+  <div class="section-title">Session history</div>
+  <div id="list">Loading…</div>
+</div>
+
+<script>
+const CHILD_ID = "amina";
+const listEl = document.getElementById("list");
+
+/* ---------------- theme toggle ---------------- */
+document.querySelectorAll(".theme-toggle button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".theme-toggle button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.body.className = "theme-" + btn.dataset.theme;
+  });
+});
+
+/* ---------------- helpers ---------------- */
+const isOk    = r => r.verdict && r.verdict.includes("[OK]");
+const isHelp  = r => r.escalated === true;
+const isWrong = r => !isOk(r) && !isHelp(r);
+const dateKey = d => d.toISOString().slice(0, 10);
+
+/* ---------------- stats from today's rows ---------------- */
+function computeStats(rowsToday){
+  const attempts = rowsToday.length;
+  const correct  = rowsToday.filter(isOk).length;
+  const wrong    = rowsToday.filter(isWrong).length;
+  const helps    = rowsToday.filter(isHelp).length;
+  const accuracy = (correct + wrong) > 0
+    ? Math.round(correct / (correct + wrong) * 100) : 0;
+
+  const subjects = {math:{ok:0, total:0}, english:{ok:0, total:0}};
+  for(const r of rowsToday){
+    const s = (r.subject||"").toLowerCase();
+    if(!subjects[s]) continue;
+    subjects[s].total++;
+    if(isOk(r)) subjects[s].ok++;
+  }
+  const subjectPct = {};
+  for(const [k,v] of Object.entries(subjects)){
+    subjectPct[k] = v.total ? Math.round(v.ok / v.total * 100) : 0;
+  }
+  return {attempts, correct, wrong, helps, accuracy, subjects, subjectPct};
+}
+
+/* ---------------- 7-day buckets ---------------- */
+function computeDaily(rowsWeek){
+  // build last 7 calendar days (oldest -> newest)
+  const days = [];
+  const today = new Date();
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    days.push({date: dateKey(d), ok:0, total:0});
+  }
+  const byDate = Object.fromEntries(days.map(d => [d.date, d]));
+  for(const r of rowsWeek){
+    const k = (r.created_at || "").slice(0, 10);
+    const bucket = byDate[k];
+    if(!bucket) continue;
+    bucket.total++;
+    if(isOk(r)) bucket.ok++;
+  }
+  return days.map(d => ({
+    date: d.date,
+    total: d.total,
+    accuracy: d.total ? Math.round(d.ok / d.total * 100) : 0
+  }));
+}
+
+/* ---------------- render ---------------- */
+function renderStats(todayRows, weekRows){
+  const s = computeStats(todayRows);
+  document.getElementById("stat-attempts").textContent = s.attempts;
+  document.getElementById("stat-accuracy").textContent = s.accuracy + "%";
+  document.getElementById("stat-helps").textContent    = s.helps;
+
+  for(const subj of ["math", "english"]){
+    const pct = s.subjectPct[subj] || 0;
+    const info = s.subjects[subj];
+    document.getElementById(`bar-${subj}`).style.width = pct + "%";
+    document.getElementById(`pct-${subj}`).textContent = pct + "%";
+    document.getElementById(`detail-${subj}`).textContent =
+      info.total ? `${info.ok} of ${info.total} correct today` : "no attempts today";
+  }
+
+  const daily = computeDaily(weekRows);
+  const maxTotal = Math.max(1, ...daily.map(d => d.total));
+  const spark = document.getElementById("spark");
+
+  spark.innerHTML = daily.map(d => {
+    const h = d.total ? Math.max(6, Math.round(d.total / maxTotal * 68)) : 4;
+    const cls = d.total ? "col" : "col empty";
+    const title = d.total
+      ? `${d.date}: ${d.total} attempts, ${d.accuracy}% correct`
+      : `${d.date}: no attempts`;
+    return `<div class="${cls}" style="height:${h}px" title="${title}">
+              <span class="pct">${d.total ? d.accuracy + "%" : ""}</span>
+              <span class="d">${d.date.slice(5)}</span>
+            </div>`;
+  }).join("");
+
+  if(daily.length){
+    document.getElementById("spark-start").textContent = daily[0].date.slice(5);
+    document.getElementById("spark-end").textContent   = daily[daily.length-1].date.slice(5);
+  }
+}
+
+/* ---------------- session card ---------------- */
+function badgeFor(r){
+  if(r.escalated) return '<span class="badge help">🆘 HELP REQUESTED</span>';
+  if(r.verdict && r.verdict.includes("[OK]"))   return '<span class="badge ok">[OK]</span>';
+  if(r.verdict && r.verdict.includes("[WARN]")) return '<span class="badge warn">[WARN]</span>';
+  if(r.verdict && r.verdict.includes("[FAIL]")) return '<span class="badge warn">[FAIL]</span>';
+  return `<span class="badge">${r.verdict || ""}</span>`;
+}
+
+function cardFor(r){
+  const cls = r.escalated ? "help" : (isOk(r) ? "ok" : "warn");
+  const expert = r.escalated
+    ? `<button class="expert-btn" onclick="askExpert(${r.id || 0})">🐾 Ask an expert to review</button>`
+    : "";
+  return `
+    <article class="cat-card ${cls}">
+      <span class="paw left"></span><span class="paw right"></span>
+      <div class="row-top">
+        <span class="subject">${(r.subject||"").toUpperCase()}</span>
+        ${badgeFor(r)}
+      </div>
+      <div class="explanation">${r.explanation || ""}</div>
+      ${r.parent_note ? `<div class="note"><strong>Note for you:</strong> ${r.parent_note}</div>` : ""}
+      ${expert}
+      <div class="meta">${(r.created_at||"").replace("T"," ")}</div>
+    </article>`;
+}
+
+function askExpert(sessionId){
+  const subject = encodeURIComponent("Request human review — Amina session #" + sessionId);
+  const body = encodeURIComponent("Hi, I'd like a real person to review the whiteboard capture and suggest a solution for my child.");
+  window.location.href = `mailto:support@example.com?subject=${subject}&body=${body}`;
+}
+
+/* ---------------- load both endpoints ---------------- */
+async function refresh(){
+  try {
+    const [today, week] = await Promise.all([
+      fetch(`http://127.0.0.1:8000/child/${CHILD_ID}/today`).then(r => r.json()),
+      fetch(`http://127.0.0.1:8000/child/${CHILD_ID}/week`).then(r => r.json())
+    ]);
+
+    renderStats(today, week);
+
+    if(!today.length){
+      listEl.textContent = "No activity yet today.";
+    } else {
+      listEl.innerHTML = today.map(cardFor).join("");
+    }
+  } catch(e){
+    listEl.textContent = "Error: " + e;
+    document.getElementById("stat-attempts").textContent = "–";
+    document.getElementById("stat-accuracy").textContent = "–";
+    document.getElementById("stat-helps").textContent    = "–";
+  }
+}
+
+refresh();
+</script>
+</body>
+</html>

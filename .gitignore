@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+deskew_env/
+.env
+*.env
+whiteboard_backend/captures/*
+!whiteboard_backend/captures/.gitkeep
+*.db
+*.sqlite
+whiteboard_app_db*
+krita_asset_guide.txt
+*.log
